@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="th" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLOUDCORE // ศูนย์สำรวจฮาร์ดแวร์และโครงสร้างพื้นฐาน Cloud Computing</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Thai & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Thai"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#050811',
+                            panel: 'rgba(13, 20, 38, 0.72)',
+                            border: 'rgba(56, 189, 248, 0.2)',
+                            cyan: '#06b6d4',
+                            cyanGlow: '#22d3ee',
+                            violet: '#8b5cf6',
+                            emerald: '#10b981',
+                            amber: '#f59e0b'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'scanline': 'scanline 8s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        scanline: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(1000%)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Cyber-Blueprint & Glassmorphism Enhancements */
+        body {
+            background-color: #050811;
+            color: #e2e8f0;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(139, 92, 246, 0.09) 0%, transparent 45%),
+                linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(12, 19, 36, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .glass-card-hover {
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .glass-card-hover:hover {
+            transform: translateY(-4px);
+            border-color: rgba(34, 211, 238, 0.55);
+            box-shadow: 0 12px 36px rgba(6, 182, 212, 0.16), inset 0 1px 0 rgba(34, 211, 238, 0.2);
+        }
+
+        /* Isometric Interactive Node Layer */
+        .iso-layer {
+            transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+        }
+        .iso-layer:hover {
+            filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.65));
+            transform: translateY(-6px);
+        }
+        .iso-layer.active-zone {
+            filter: drop-shadow(0 0 16px rgba(34, 211, 238, 0.9));
+            transform: translateY(-10px);
+        }
+
+        /* Data flow SVG line animation */
+        .data-stream {
+            stroke-dasharray: 8 12;
+            animation: dashFlow 1.8s linear infinite;
+        }
+        @keyframes dashFlow {
+            to {
+                stroke-dashoffset: -40;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050811;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+
+        /* Rack LED Blink */
+        @keyframes ledBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+        .led-fast { animation: ledBlink 0.7s infinite; }
+        .led-med { animation: ledBlink 1.5s infinite; }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-cyan-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/25">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-mono font-bold text-lg tracking-wider text-white">CLOUD<span class="text-cyan-400">CORE</span></span>
+                    <span class="hidden sm:inline-block ml-2 text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">HYPERSCALE INFRASTRUCTURE</span>
+                </div>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+                <a href="#architecture" class="hover:text-cyan-400 transition-colors">สถาปัตยกรรม Data Center</a>
+                <a href="#catalog" class="hover:text-cyan-400 transition-colors">อุปกรณ์ฮาร์ดแวร์หลัก</a>
+                <a href="#rack-builder" class="hover:text-cyan-400 transition-colors">จำลองตู้แร็ค 42U</a>
+                <a href="#abstraction" class="hover:text-cyan-400 transition-colors">Hardware vs Virtual</a>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <div class="hidden sm:flex items-center gap-2 text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>REGION: BKK-AZ1 ONLINE</span>
+                </div>
+                <a href="#rack-builder" class="px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs sm:text-sm transition-all shadow-lg shadow-cyan-500/25">
+                    สร้างตู้แร็คจำลอง
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION & INTERACTIVE DATA CENTER ARCHITECTURE EXPLORER -->
+    <section id="architecture" class="relative pt-10 pb-16 lg:pt-14 lg:pb-24 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Hero Intro -->
+            <div class="max-w-3xl mb-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs font-mono mb-4">
+                    <span>// PHYSICAL BACKBONE OF THE CLOUD</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-bold text-white leading-tight tracking-tight mb-4">
+                    เบื้องหลังความแรงของ <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-violet-400">Cloud Computing</span> คือฮาร์ดแวร์ระดับซูเปอร์คอมพิวเตอร์
+                </h1>
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                    ระบบคลาวด์ไม่ได้ลอยอยู่บนอากาศ แต่ขับเคลื่อนด้วยเซิร์ฟเวอร์ประมวลผลความหนาแน่นสูง โครงข่ายใยแก้วนำแสง 800GbE สตอเรจ NVMe และระบบระบายความร้อนด้วยของเหลว คลิกที่แต่ละเลเยอร์ของศูนย์ข้อมูลด้านล่างเพื่อสำรวจการทำงานแบบเรียลไทม์
+                </p>
+            </div>
+
+            <!-- Interactive Isometric Data Center Explorer Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                
+                <!-- Left: Interactive Isometric SVG Blueprint (7 Cols) -->
+                <div class="lg:col-span-7 glass-panel rounded-2xl p-4 sm:p-6 relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-mono text-cyan-400 uppercase tracking-widest">ISOMETRIC DATA CENTER BLUEPRINT // CLICK TO INSPECT</span>
+                        <span class="text-xs font-mono text-slate-400">TIER-IV HYPERSCALE</span>
+                    </div>
+
+                    <!-- Interactive Isometric Architecture Diagram -->
+                    <div class="relative w-full aspect-[16/11] flex items-center justify-center">
+                        <svg id="datacenter-svg" viewBox="0 0 800 540" class="w-full h-full select-none">
+                            <defs>
+                                <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.35"/>
+                                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.12"/>
+                                </linearGradient>
+                                <linearGradient id="violetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.35"/>
+                                    <stop offset="100%" stop-color="#ec4899" stop-opacity="0.12"/>
+                                </linearGradient>
+                                <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
+                                    <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.12"/>
+                                </linearGradient>
+                                <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.35"/>
+                                    <stop offset="100%" stop-color="#ef4444" stop-opacity="0.12"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Isometric Base Floor Grid -->
+                            <polygon points="400,60 740,250 400,460 60,250" fill="rgba(15, 23, 42, 0.65)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.5"/>
+                            <line x1="230" y1="155" x2="570" y2="355" stroke="rgba(56,189,248,0.1)" stroke-width="1"/>
+                            <line x1="570" y1="155" x2="230" y2="355" stroke="rgba(56,189,248,0.1)" stroke-width="1"/>
+
+                            <!-- High-Speed Optical Fiber Interconnects (Animated) -->
+                            <path d="M 400 140 L 240 230 L 400 320 L 560 230 Z" fill="none" stroke="#22d3ee" stroke-width="2.5" class="data-stream" opacity="0.8"/>
+                            <line x1="400" y1="140" x2="400" y2="410" stroke="#8b5cf6" stroke-width="2" class="data-stream" opacity="0.7"/>
+
+                            <!-- ZONE 1: HIGH-SPEED NETWORKING (TOP SPINE-LEAF CORE) -->
+                            <g id="zone-networking" class="iso-layer active-zone" onclick="selectZone('networking')">
+                                <polygon points="400,75 510,138 400,200 290,138" fill="url(#violetGrad)" stroke="#a78bfa" stroke-width="2"/>
+                                <polygon points="290,138 400,200 400,222 290,160" fill="rgba(139, 92, 246, 0.28)" stroke="#a78bfa" stroke-width="1.5"/>
+                                <polygon points="510,138 400,200 400,222 510,160" fill="rgba(109, 40, 217, 0.35)" stroke="#a78bfa" stroke-width="1.5"/>
+                                <!-- Optical Switch Ports -->
+                                <circle cx="345" cy="180" r="3" fill="#22d3ee"/>
+                                <circle cx="360" cy="189" r="3" fill="#22d3ee"/>
+                                <circle cx="375" cy="197" r="3" fill="#34d399"/>
+                                <text x="400" y="132" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="bold">SPINE-LEAF 800GbE</text>
+                                <text x="400" y="148" text-anchor="middle" fill="#c4b5fd" font-family="Noto Sans Thai" font-size="11">โครงข่ายความเร็วสูง</text>
+                            </g>
+
+                            <!-- ZONE 2: COMPUTE & AI GPU NODES (LEFT) -->
+                            <g id="zone-compute" class="iso-layer" onclick="selectZone('compute')">
+                                <polygon points="235,175 345,238 235,300 125,238" fill="url(#cyanGrad)" stroke="#22d3ee" stroke-width="2"/>
+                                <polygon points="125,238 235,300 235,342 125,280" fill="rgba(6, 182, 212, 0.25)" stroke="#22d3ee" stroke-width="1.5"/>
+                                <polygon points="345,238 235,300 235,342 345,280" fill="rgba(14, 116, 144, 0.38)" stroke="#22d3ee" stroke-width="1.5"/>
+                                <!-- Blade Server Slots -->
+                                <line x1="140" y1="258" x2="220" y2="303" stroke="#67e8f9" stroke-width="2"/>
+                                <line x1="140" y1="270" x2="220" y2="315" stroke="#67e8f9" stroke-width="2"/>
+                                <text x="235" y="232" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="bold">COMPUTE & AI GPU</text>
+                                <text x="235" y="248" text-anchor="middle" fill="#a5f3fc" font-family="Noto Sans Thai" font-size="11">โหนดประมวลผลหลัก</text>
+                            </g>
+
+                            <!-- ZONE 3: ALL-FLASH NVMe STORAGE ARRAYS (RIGHT) -->
+                            <g id="zone-storage" class="iso-layer" onclick="selectZone('storage')">
+                                <polygon points="565,175 675,238 565,300 455,238" fill="url(#emeraldGrad)" stroke="#34d399" stroke-width="2"/>
+                                <polygon points="455,238 565,300 565,342 455,280" fill="rgba(16, 185, 129, 0.25)" stroke="#34d399" stroke-width="1.5"/>
+                                <polygon points="675,238 565,300 565,342 675,280" fill="rgba(5, 150, 105, 0.38)" stroke="#34d399" stroke-width="1.5"/>
+                                <!-- NVMe Drive Bays -->
+                                <rect x="480" y="265" width="8" height="14" transform="skewY(28)" fill="#6ee7b7"/>
+                                <rect x="495" y="265" width="8" height="14" transform="skewY(28)" fill="#6ee7b7"/>
+                                <rect x="510" y="265" width="8" height="14" transform="skewY(28)" fill="#6ee7b7"/>
+                                <text x="565" y="232" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="bold">NVMe-oF STORAGE</text>
+                                <text x="565" y="248" text-anchor="middle" fill="#a7f3d0" font-family="Noto Sans Thai" font-size="11">สตอเรจความเร็วสูง</text>
+                            </g>
+
+                            <!-- ZONE 4: HARDWARE SECURITY MODULE & EDGE GATEWAY (CENTER) -->
+                            <g id="zone-security" class="iso-layer" onclick="selectZone('security')">
+                                <polygon points="400,265 485,312 400,360 315,312" fill="rgba(244, 63, 94, 0.24)" stroke="#fb7185" stroke-width="2"/>
+                                <polygon points="315,312 400,360 400,382 315,334" fill="rgba(225, 29, 72, 0.28)" stroke="#fb7185" stroke-width="1.5"/>
+                                <polygon points="485,312 400,360 400,382 485,334" fill="rgba(190, 18, 60, 0.38)" stroke="#fb7185" stroke-width="1.5"/>
+                                <text x="400" y="308" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="10.5" font-weight="bold">HSM & ZERO-TRUST</text>
+                                <text x="400" y="323" text-anchor="middle" fill="#fecdd3" font-family="Noto Sans Thai" font-size="10.5">โมดูลเข้ารหัสความปลอดภัย</text>
+                            </g>
+
+                            <!-- ZONE 5: LIQUID COOLING & POWER (BOTTOM) -->
+                            <g id="zone-cooling" class="iso-layer" onclick="selectZone('cooling')">
+                                <polygon points="400,388 525,448 400,505 275,448" fill="url(#amberGrad)" stroke="#fbbf24" stroke-width="2"/>
+                                <text x="400" y="443" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="bold">LIQUID COOLING & UPS</text>
+                                <text x="400" y="459" text-anchor="middle" fill="#fde68a" font-family="Noto Sans Thai" font-size="11">ระบบหล่อเย็นของเหลว & พลังงาน</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Quick Zone Selector Buttons for Mobile/Accessibility -->
+                    <div class="flex flex-wrap gap-2 justify-center mt-2">
+                        <button onclick="selectZone('networking')" class="zone-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-violet-500/20 text-violet-200 border border-violet-500/40 hover:bg-violet-500/30 transition">1. โครงข่าย 800GbE</button>
+                        <button onclick="selectZone('compute')" class="zone-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 hover:bg-cyan-500/30 transition">2. โหนดประมวลผล & GPU</button>
+                        <button onclick="selectZone('storage')" class="zone-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 hover:bg-emerald-500/30 transition">3. สตอเรจ NVMe</button>
+                        <button onclick="selectZone('security')" class="zone-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-200 border border-rose-500/40 hover:bg-rose-500/30 transition">4. ความปลอดภัย HSM</button>
+                        <button onclick="selectZone('cooling')" class="zone-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 transition">5. หล่อเย็น & พลังงาน</button>
+                    </div>
+                </div>
+
+                <!-- Right: Live Telemetry & Zone Inspector Panel (5 Cols) -->
+                <div class="lg:col-span-5 glass-panel rounded-2xl p-6 border border-cyan-500/25 flex flex-col justify-between min-h-[420px]">
+                    <div>
+                        <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                            <div>
+                                <span id="zone-badge" class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30">ZONE 01 // NETWORK FABRIC</span>
+                                <h2 id="zone-title" class="text-xl sm:text-2xl font-bold text-white mt-2">โครงข่าย Spine-Leaf & Optical Switches</h2>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-cyan-400 font-mono text-sm font-bold">
+                                LIVE
+                            </div>
+                        </div>
+
+                        <p id="zone-desc" class="text-slate-300 text-sm leading-relaxed mt-4">
+                            กระดูกสันหลังการรับส่งข้อมูลภายใน Data Center ใช้สถาปัตยกรรม Non-blocking Spine-Leaf ความเร็ว 400GbE - 800GbE พร้อมสายใยแก้วนำแสง และ SmartNICs (DPU) เพื่อลดความหน่วง (Latency) ให้ต่ำกว่าระดับไมโครวินาที
+                        </p>
+
+                        <!-- Real-Time Simulated Telemetry Metrics -->
+                        <div class="grid grid-cols-2 gap-3.5 mt-6">
+                            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+                                <div class="text-xs text-slate-400 font-mono" id="metric1-label">THROUGHPUT</div>
+                                <div class="text-xl font-bold font-mono text-cyan-400 mt-1" id="metric1-val">51.2 Tbps</div>
+                                <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+                                    <div id="metric1-bar" class="bg-cyan-400 h-full rounded-full transition-all duration-500" style="width: 78%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+                                <div class="text-xs text-slate-400 font-mono" id="metric2-label">AVG LATENCY</div>
+                                <div class="text-xl font-bold font-mono text-violet-400 mt-1" id="metric2-val">0.42 μs</div>
+                                <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+                                    <div id="metric2-bar" class="bg-violet-400 h-full rounded-full transition-all duration-500" style="width: 24%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+                                <div class="text-xs text-slate-400 font-mono" id="metric3-label">ACTIVE NODES</div>
+                                <div class="text-xl font-bold font-mono text-emerald-400 mt-1" id="metric3-val">1,024 Switches</div>
+                            </div>
+                            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+                                <div class="text-xs text-slate-400 font-mono" id="metric4-label">EFFICIENCY / PUE</div>
+                                <div class="text-xl font-bold font-mono text-amber-400 mt-1" id="metric4-val">99.999% SLA</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
+                        <span class="text-xs text-slate-400">คลิกปุ่มเพื่อดูฮาร์ดแวร์ในหมวดนี้</span>
+                        <button onclick="jumpToCatalogCategory()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-semibold transition flex items-center gap-2">
+                            <span>สำรวจสเปกอุปกรณ์</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: HARDWARE CATALOG & SPEC INSPECTOR -->
+    <section id="catalog" class="py-16 border-t border-slate-800/80 bg-slate-950/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+                <div>
+                    <span class="text-xs font-mono text-cyan-400 tracking-widest uppercase">// HYPERSCALE HARDWARE INVENTORY</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-white mt-1">อุปกรณ์หลักในระบบ Cloud Computing</h2>
+                    <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
+                        เจาะลึกสถาปัตยกรรมและหน้าที่ของฮาร์ดแวร์ระดับองค์กร คลิกที่การ์ดแต่ละชิ้นเพื่อเปิดดูพิมพ์เขียว (Blueprint) และหลักการทำงานเชิงลึก
+                    </p>
+                </div>
+
+                <!-- Category Filter Pills -->
+                <div class="flex flex-wrap gap-2" id="catalog-filters">
+                    <button onclick="filterCatalog('all')" data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition">ทั้งหมด (All)</button>
+                    <button onclick="filterCatalog('compute')" data-filter="compute" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">ประมวลผล (Compute & AI)</button>
+                    <button onclick="filterCatalog('networking')" data-filter="networking" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">เครือข่าย (Networking)</button>
+                    <button onclick="filterCatalog('storage')" data-filter="storage" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">จัดเก็บข้อมูล (Storage)</button>
+                    <button onclick="filterCatalog('cooling')" data-filter="cooling" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">หล่อเย็น & พลังงาน</button>
+                    <button onclick="filterCatalog('security')" data-filter="security" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition">ความปลอดภัย (Security)</button>
+                </div>
+            </div>
+
+            <!-- Hardware Cards Grid -->
+            <div id="hardware-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE 42U CLOUD RACK BUILDER & SIMULATOR -->
+    <section id="rack-builder" class="py-16 border-t border-slate-800/80 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-10">
+                <span class="text-xs font-mono text-violet-400 tracking-widest uppercase">// INTERACTIVE RACK CONFIGURATOR</span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-white mt-1">จำลองตู้แร็ค Cloud ของคุณ (42U Server Rack Simulator)</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-3xl">
+                    ทดลองจัดสเปกตู้แร็คเซิร์ฟเวอร์ขนาดมาตรฐาน 42U เลือกติดตั้งโหนดประมวลผล การ์ดจอ AI สตอเรจ และสวิตช์เครือข่าย เพื่อคำนวณสมรรถนะรวม แบนด์วิดท์ และการใช้พลังงานแบบเรียลไทม์
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Left: Module Palette & Presets (4 Cols) -->
+                <div class="lg:col-span-4 space-y-5">
+                    <div class="glass-panel rounded-2xl p-5">
+                        <h3 class="text-sm font-mono font-bold text-cyan-400 uppercase mb-3">1. เลือกติดตั้งโมดูลฮาร์ดแวร์</h3>
+                        <div class="space-y-2.5" id="rack-module-palette">
+                            <!-- Buttons rendered by JS -->
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-5">
+                        <h3 class="text-sm font-mono font-bold text-violet-400 uppercase mb-3">2. โหลดเทมเพลตสำเร็จรูป (Presets)</h3>
+                        <div class="grid grid-cols-1 gap-2">
+                            <button onclick="applyRackPreset('web')" class="text-left px-3.5 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 transition flex items-center justify-between">
+                                <div>
+                                    <div class="text-xs font-bold text-white">General Purpose Cloud Rack</div>
+                                    <div class="text-[11px] text-slate-400">สำหรับ Web Hosting, Microservices & DB</div>
+                                </div>
+                                <span class="text-xs font-mono text-cyan-400">โหลด →</span>
+                            </button>
+                            <button onclick="applyRackPreset('ai')" class="text-left px-3.5 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 transition flex items-center justify-between">
+                                <div>
+                                    <div class="text-xs font-bold text-white">AI Supercomputing Cluster Rack</div>
+                                    <div class="text-[11px] text-slate-400">สำหรับเทรน LLM & Generative AI ความหนาแน่นสูง</div>
+                                </div>
+                                <span class="text-xs font-mono text-violet-400">โหลด →</span>
+                            </button>
+                            <button onclick="clearRack()" class="text-center px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold transition mt-1">
+                                ล้างตู้แร็คทั้งหมด (Reset 42U)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center: Visual 42U Server Rack Chassis (4 Cols) -->
+                <div class="lg:col-span-4 flex flex-col items-center">
+                    <div class="w-full max-w-sm bg-slate-950 border-2 border-slate-700 rounded-2xl p-3 shadow-2xl relative">
+                        <!-- Rack Top Bezel -->
+                        <div class="flex items-center justify-between px-3 py-2 bg-slate-900 rounded-lg border border-slate-800 mb-2">
+                            <span class="font-mono text-xs font-bold text-slate-300">RACK-BKK-01 [42U]</span>
+                            <span id="rack-u-counter" class="font-mono text-xs text-cyan-400 font-bold">0 / 42U USED</span>
+                        </div>
+
+                        <!-- 42U Rack Slots Container -->
+                        <div id="rack-chassis" class="bg-slate-900/70 border border-slate-800 rounded-lg p-2 min-h-[430px] flex flex-col gap-1.5 justify-end relative">
+                            <!-- Empty placeholder or installed modules -->
+                        </div>
+
+                        <!-- Rack Base Casters -->
+                        <div class="flex justify-between px-6 mt-2">
+                            <div class="w-8 h-2 bg-slate-700 rounded-b"></div>
+                            <div class="text-[10px] font-mono text-slate-500">HOT-AISLE CONTAINMENT READY</div>
+                            <div class="w-8 h-2 bg-slate-700 rounded-b"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Live Telemetry & Capacity Output (4 Cols) -->
+                <div class="lg:col-span-4 glass-panel rounded-2xl p-6 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h3 class="text-base font-bold text-white">ผลลัพธ์สมรรถนะตู้แร็ค</h3>
+                        <span id="rack-tier-badge" class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-slate-800 text-slate-300">EMPTY RACK</span>
+                    </div>
+
+                    <!-- Telemetry Readouts -->
+                    <div class="space-y-3.5">
+                        <div class="flex justify-between items-center bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                            <span class="text-xs text-slate-400">พลังประมวลผลรวม (Compute)</span>
+                            <span id="stat-vcpu" class="font-mono font-bold text-cyan-400 text-base">0 vCPUs</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                            <span class="text-xs text-slate-400">ตัวเร่งความเร็ว AI (GPU Tensor)</span>
+                            <span id="stat-gpu" class="font-mono font-bold text-violet-400 text-base">0 GPUs (0 PFLOPS)</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                            <span class="text-xs text-slate-400">หน่วยความจำรวม (DDR5 ECC)</span>
+                            <span id="stat-ram" class="font-mono font-bold text-sky-300 text-base">0 TB RAM</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                            <span class="text-xs text-slate-400">พื้นที่จัดเก็บข้อมูล (All-Flash NVMe)</span>
+                            <span id="stat-storage" class="font-mono font-bold text-emerald-400 text-base">0 TB</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                            <span class="text-xs text-slate-400">แบนด์วิดท์เครือข่าย (Throughput)</span>
+                            <span id="stat-network" class="font-mono font-bold text-indigo-300 text-base">0 Gbps</span>
+                        </div>
+                    </div>
+
+                    <!-- Power & Cooling Alert Meter -->
+                    <div class="pt-3 border-t border-slate-800">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-400">อัตราการใช้พลังงาน (Power Draw)</span>
+                            <span id="stat-power" class="font-mono font-bold text-amber-400">0.0 kW / 40.0 kW</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                            <div id="power-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <p id="cooling-advice" class="text-[11px] text-slate-400 mt-2">
+                            สถานะ: พร้อมติดตั้งอุปกรณ์ (รองรับระบบระบายความร้อนมาตรฐาน)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: HARDWARE TO VIRTUAL ABSTRACTION MAPPING -->
+    <section id="abstraction" class="py-16 border-t border-slate-800/80 bg-slate-950/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-xs font-mono text-cyan-400 tracking-widest uppercase">// VIRTUALIZATION & SOFTWARE-DEFINED STACK</span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-white mt-1">ฮาร์ดแวร์กายภาพแปลงร่างเป็น Cloud Service ได้อย่างไร?</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-2">
+                    กลไกการทำงานผ่าน Hypervisor และ Software-Defined Infrastructure ที่เปลี่ยนเครื่องเซิร์ฟเวอร์เหล็กให้กลายเป็นบริการคลาวด์ที่ยืดหยุ่น
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Layer 1 -->
+                <div class="glass-panel rounded-2xl p-6 border-t-4 border-t-cyan-500">
+                    <div class="text-xs font-mono text-cyan-400 mb-2">LAYER 01 // BARE-METAL HARDWARE</div>
+                    <h3 class="text-lg font-bold text-white mb-2">ฮาร์ดแวร์กายภาพ (Physical Infrastructure)</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                        เครื่องเซิร์ฟเวอร์จริง (CPU, RAM, GPU), สตอเรจ NVMe, และสวิตช์เครือข่ายที่ติดตั้งอยู่ใน Data Center พร้อมระบบไฟสำรองและระบบหล่อเย็น
+                    </p>
+                    <div class="bg-slate-900/90 rounded-lg p-3 font-mono text-xs text-slate-400 space-y-1">
+                        <div>• Dual-Socket EPYC / Xeon</div>
+                        <div>• SmartNICs / DPU Offloading</div>
+                        <div>• NVMe-oF Storage Pools</div>
+                    </div>
+                </div>
+
+                <!-- Layer 2 -->
+                <div class="glass-panel rounded-2xl p-6 border-t-4 border-t-violet-500">
+                    <div class="text-xs font-mono text-violet-400 mb-2">LAYER 02 // VIRTUALIZATION & SDN</div>
+                    <h3 class="text-lg font-bold text-white mb-2">ชั้นจำลองเสมือน (Hypervisor & SDN)</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                        ซอฟต์แวร์อย่าง KVM, Nitro Hypervisor และ Software-Defined Networking (SDN) ทำหน้าที่แบ่งซอยทรัพยากรฮาร์ดแวร์ออกเป็นส่วนย่อยอย่างปลอดภัยและแยกขาดจากกัน
+                    </p>
+                    <div class="bg-slate-900/90 rounded-lg p-3 font-mono text-xs text-slate-400 space-y-1">
+                        <div>• Hardware-Assisted Virtualization</div>
+                        <div>• Virtual VPC & Overlay Networks</div>
+                        <div>• Distributed Block Storage</div>
+                    </div>
+                </div>
+
+                <!-- Layer 3 -->
+                <div class="glass-panel rounded-2xl p-6 border-t-4 border-t-emerald-500">
+                    <div class="text-xs font-mono text-emerald-400 mb-2">LAYER 03 // CLOUD SERVICE MODELS</div>
+                    <h3 class="text-lg font-bold text-white mb-2">บริการคลาวด์พร้อมใช้งาน (IaaS / PaaS / Serverless)</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                        ผู้ใช้งานสามารถกดสร้าง Virtual Machines, Kubernetes Clusters หรือรันโค้ดแบบ Serverless ได้ภายในไม่กี่วินาทีผ่าน API โดยไม่ต้องดูแลฮาร์ดแวร์เอง
+                    </p>
+                    <div class="bg-slate-900/90 rounded-lg p-3 font-mono text-xs text-slate-400 space-y-1">
+                        <div>• EC2 / Compute Engine (IaaS)</div>
+                        <div>• Managed Kubernetes (CaaS)</div>
+                        <div>• AI Inference Endpoints</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800/80 py-8 bg-slate-950 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="font-mono">
+                <span class="text-slate-300 font-bold">CLOUDCORE</span> // Interactive Cloud Infrastructure & Hardware Reference
+            </div>
+            <div>
+                ออกแบบเพื่อการศึกษาและสำรวจสถาปัตยกรรม Data Center ยุคใหม่
+            </div>
+        </div>
+    </footer>
+
+    <!-- HARDWARE SPECIFICATION MODAL -->
+    <div id="hw-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+        <div class="glass-panel border border-cyan-500/40 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative shadow-2xl animate-fadeIn">
+            <button onclick="closeModal()" class="absolute top-5 right-5 w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center border border-slate-700 transition">
+                ✕
+            </button>
+
+            <div id="modal-category-badge" class="inline-block px-2.5 py-1 rounded text-[11px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-2">
+                CATEGORY
+            </div>
+            <h3 id="modal-title" class="text-2xl font-bold text-white mb-1">Hardware Name</h3>
+            <p id="modal-subtitle" class="text-sm font-mono text-slate-400 mb-5">Technical Subtitle</p>
+
+            <!-- Blueprint SVG Preview in Modal -->
+            <div id="modal-svg-container" class="w-full h-44 bg-slate-950/90 rounded-xl border border-slate-800 flex items-center justify-center p-4 mb-6">
+                <!-- Injected SVG -->
+            </div>
+
+            <div class="space-y-4 text-sm">
+                <div>
+                    <h4 class="font-bold text-cyan-300 mb-1">หลักการทำงานและบทบาทในระบบ Cloud (How it works)</h4>
+                    <p id="modal-principle" class="text-slate-300 leading-relaxed"></p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-violet-300 mb-2">สเปกทางเทคนิคระดับ Hyperscale (Key Specifications)</h4>
+                    <div id="modal-specs" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Spec items -->
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+                    <h4 class="font-bold text-emerald-400 text-xs font-mono uppercase mb-1">CLOUD VIRTUALIZATION ROLE</h4>
+                    <p id="modal-cloud-role" class="text-slate-300 text-xs leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-800 flex justify-end gap-3">
+                <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition">
+                    ปิดหน้าต่างรายละเอียด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM TOAST MESSAGE BOX (No alert() used) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="glass-panel border border-cyan-400/50 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <span id="toast-message">Notification</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DATA CENTER ZONE TELEMETRY DATA
+        // ==========================================
+        const zoneData = {
+            networking: {
+                badge: "ZONE 01 // NETWORK FABRIC",
+                categoryFilter: "networking",
+                title: "โครงข่าย Spine-Leaf & Optical Switches",
+                desc: "กระดูกสันหลังการรับส่งข้อมูลภายใน Data Center ใช้สถาปัตยกรรม Non-blocking Spine-Leaf ความเร็ว 400GbE - 800GbE พร้อมสายใยแก้วนำแสง และ SmartNICs (DPU) เพื่อลดความหน่วง (Latency) ให้ต่ำกว่าระดับไมโครวินาที",
+                m1Label: "THROUGHPUT", m1Val: "51.2 Tbps", m1Pct: "82%",
+                m2Label: "AVG LATENCY", m2Val: "0.42 μs", m2Pct: "22%",
+                m3Label: "OPTICAL PORTS", m3Val: "2,048 x 800G",
+                m4Label: "AVAILABILITY", m4Val: "99.999% SLA"
+            },
+            compute: {
+                badge: "ZONE 02 // COMPUTE & AI ACCELERATORS",
+                categoryFilter: "compute",
+                title: "โหนดประมวลผลความหนาแน่นสูง & AI GPU Clusters",
+                desc: "กลุ่มเครื่องเซิร์ฟเวอร์แบบ Blade และ Rackmount ที่ติดตั้งซีพียูระดับเซิร์ฟเวอร์ (AMD EPYC / Intel Xeon) ร่วมกับคลัสเตอร์การ์ดจอ AI (NVIDIA H100/B200) เชื่อมต่อด้วย NVLink สำหรับประมวลผล Virtual Machines และโมเดล AI ขนาดใหญ่",
+                m1Label: "CLUSTER COMPUTE", m1Val: "1.8 ExaFLOPS", m1Pct: "89%",
+                m2Label: "ACTIVE vCPUs", m2Val: "491,520 Cores", m2Pct: "74%",
+                m3Label: "GPU INTERCONNECT", m3Val: "900 GB/s NVLink",
+                m4Label: "HYPERVISOR", m4Val: "Bare-Metal Nitro"
+            },
+            storage: {
+                badge: "ZONE 03 // DISTRIBUTED NVMe-oF STORAGE",
+                categoryFilter: "storage",
+                title: "ระบบจัดเก็บข้อมูล All-Flash NVMe & Object Storage",
+                desc: "ตู้เก็บข้อมูลความเร็วสูงระดับ Petabyte ที่ใช้ไดรฟ์ Enterprise NVMe SSD เชื่อมต่อผ่านโปรโตคอล NVMe over Fabrics (NVMe-oF) รองรับการทำ Block Storage, File System และ Object Storage ที่มีความทนทานข้อมูลสูงถึง 99.999999999%",
+                m1Label: "READ/WRITE IOPS", m1Val: "48.5M IOPS", m1Pct: "76%",
+                m2Label: "ACCESS LATENCY", m2Val: "0.15 ms", m2Pct: "18%",
+                m3Label: "RAW CAPACITY", m3Val: "120 Petabytes",
+                m4Label: "DATA DURABILITY", m4Val: "11 Nines (99.999999999%)"
+            },
+            security: {
+                badge: "ZONE 04 // HARDWARE SECURITY & EDGE",
+                categoryFilter: "security",
+                title: "โมดูลเข้ารหัสฮาร์ดแวร์ (HSM) & DDoS Mitigation",
+                desc: "อุปกรณ์รักษาความปลอดภัยระดับฮาร์ดแวร์ที่ผ่านมาตรฐาน FIPS 140-3 Level 3 สำหรับสร้างและเก็บรักษากุญแจเข้ารหัส (Encryption Keys) รวมถึงชิปประมวลผลเฉพาะทางที่ช่วยกรองการโจมตี DDoS และเข้ารหัสทราฟฟิก TLS แบบเรียลไทม์",
+                m1Label: "ENCRYPTION RATE", m1Val: "1.6 Tbps TLS", m1Pct: "68%",
+                m2Label: "DDoS MITIGATION", m2Val: "15 Tbps Capacity", m2Pct: "45%",
+                m3Label: "COMPLIANCE", m3Val: "FIPS 140-3 L3",
+                m4Label: "ROOT OF TRUST", m4Val: "Hardware Silicon"
+            },
+            cooling: {
+                badge: "ZONE 05 // LIQUID COOLING & POWER",
+                categoryFilter: "cooling",
+                title: "ระบบหล่อเย็นด้วยของเหลว (Direct-to-Chip) & UPS",
+                desc: "ระบบจัดการความร้อนและพลังงานประสิทธิภาพสูง ใช้ Coolant Distribution Unit (CDU) ส่งของเหลวไประบายความร้อนโดยตรงที่ชิป CPU/GPU ช่วยลดค่า PUE (Power Usage Effectiveness) ให้ต่ำกว่า 1.15 พร้อมระบบแบตเตอรี่สำรองและเครื่องปั่นไฟฉุกเฉิน",
+                m1Label: "COOLING CAPACITY", m1Val: "45 kW / Rack", m1Pct: "71%",
+                m2Label: "PUE EFFICIENCY", m2Val: "1.12 PUE", m2Pct: "92%",
+                m3Label: "POWER REDUNDANCY", m3Val: "2N + 1 UPS",
+                m4Label: "COOLANT TEMP", m4Val: "24.5 °C Optimal"
+            }
+        };
+
+        let currentSelectedZone = 'networking';
+
+        function selectZone(zoneKey) {
+            currentSelectedZone = zoneKey;
+            const data = zoneData[zoneKey];
+            if (!data) return;
+
+            // Update active class on SVG layers
+            document.querySelectorAll('.iso-layer').forEach(el => el.classList.remove('active-zone'));
+            const activeEl = document.getElementById(`zone-${zoneKey}`);
+            if (activeEl) activeEl.classList.add('active-zone');
+
+            // Update telemetry panel
+            document.getElementById('zone-badge').textContent = data.badge;
+            document.getElementById('zone-title').textContent = data.title;
+            document.getElementById('zone-desc').textContent = data.desc;
+
+            document.getElementById('metric1-label').textContent = data.m1Label;
+            document.getElementById('metric1-val').textContent = data.m1Val;
+            document.getElementById('metric1-bar').style.width = data.m1Pct;
+
+            document.getElementById('metric2-label').textContent = data.m2Label;
+            document.getElementById('metric2-val').textContent = data.m2Val;
+            document.getElementById('metric2-bar').style.width = data.m2Pct;
+
+            document.getElementById('metric3-label').textContent = data.m3Label;
+            document.getElementById('metric3-val').textContent = data.m3Val;
+
+            document.getElementById('metric4-label').textContent = data.m4Label;
+            document.getElementById('metric4-val').textContent = data.m4Val;
+        }
+
+        function jumpToCatalogCategory() {
+            const cat = zoneData[currentSelectedZone].categoryFilter;
+            filterCatalog(cat);
+            document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 2. HARDWARE CATALOG DATA & SVG BLUEPRINTS
+        // ==========================================
+        const hardwareCatalog = [
+            {
+                id: "compute-blade",
+                category: "compute",
+                categoryName: "COMPUTE // SERVER NODE",
+                name: "Dual-Socket Cloud Compute Server (2U)",
+                subtitle: "AMD EPYC™ 9004 / Intel® Xeon® Scalable Processors",
+                shortDesc: "เซิร์ฟเวอร์ประมวลผลหลักความหนาแน่นสูง รองรับสูงสุด 256 Cores และหน่วยความจำ DDR5 ECC 6TB สำหรับรัน Virtual Machines และ Containers",
+                principle: "ทำงานเป็นโหนดประมวลผลหลัก (Worker Node) ใน Data Center โดยใช้สถาปัตยกรรม Multi-socket ร่วมกับหน่วยความจำ DDR5 ความเร็วสูงและบัส PCIe Gen 5.0 เพื่อกระจายงานประมวลผลไปยัง VM นับร้อยเครื่องพร้อมกันอย่างเสถียร",
+                specs: [
+                    { label: "CPU Cores", val: "สูงสุด 256 Cores / 512 Threads" },
+                    { label: "Memory", val: "24x DDR5 ECC Slots (สูงสุด 6TB)" },
+                    { label: "Expansion", val: "PCIe 5.0 x16 + OCP 3.0 NIC" },
+                    { label: "Form Factor", val: "2U Rackmount Hot-Swappable" }
+                ],
+                cloudRole: "รองรับบริการ Compute Engine / EC2 Instances, Kubernetes Worker Nodes และฐานข้อมูลระดับองค์กร",
+                svg: `<svg viewBox="0 0 320 110" class="w-full h-full">
+                    <rect x="10" y="15" width="300" height="80" rx="6" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+                    <rect x="24" y="28" width="65" height="54" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+                    <text x="56" y="59" text-anchor="middle" fill="#67e8f9" font-family="JetBrains Mono" font-size="10">CPU 01</text>
+                    <rect x="102" y="28" width="65" height="54" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+                    <text x="134" y="59" text-anchor="middle" fill="#67e8f9" font-family="JetBrains Mono" font-size="10">CPU 02</text>
+                    <g fill="#06b6d4" opacity="0.7">
+                        <rect x="182" y="26" width="6" height="58" rx="1"/><rect x="192" y="26" width="6" height="58" rx="1"/>
+                        <rect x="202" y="26" width="6" height="58" rx="1"/><rect x="212" y="26" width="6" height="58" rx="1"/>
+                        <rect x="228" y="26" width="6" height="58" rx="1"/><rect x="238" y="26" width="6" height="58" rx="1"/>
+                    </g>
+                    <rect x="258" y="28" width="38" height="24" rx="3" fill="#334155" stroke="#94a3b8"/>
+                    <rect x="258" y="58" width="38" height="24" rx="3" fill="#334155" stroke="#94a3b8"/>
+                    <circle cx="288" cy="40" r="2.5" fill="#10b981"/>
+                    <circle cx="288" cy="70" r="2.5" fill="#10b981"/>
+                </svg>`
+            },
+            {
+                id: "ai-gpu-node",
+                category: "compute",
+                categoryName: "AI ACCELERATOR // GPU CLUSTER",
+                name: "8-Way GPU AI Supercomputing Node (4U/8U)",
+                subtitle: "NVIDIA H100 / B200 Tensor Core + NVSwitch Fabric",
+                shortDesc: "เครื่องประมวลผลเฉพาะทางสำหรับ Generative AI และ Deep Learning เชื่อมต่อ GPU 8 ตัวเข้าด้วยกันผ่าน NVLink ความเร็ว 900 GB/s",
+                principle: "ออกแบบมาเพื่อคำนวณเมทริกซ์และ Tensor ขนาดมหาศาลพร้อมกัน (Massively Parallel Processing) โดยใช้ NVSwitch เชื่อม GPU ทุกตัวให้เสมือนเป็นชิปขนาดยักษ์ตัวเดียว ลดคอขวดในการเทรนโมเดล AI ระดับแสนล้านพารามิเตอร์",
+                specs: [
+                    { label: "AI Accelerators", val: "8x SXM Tensor Core GPUs" },
+                    { label: "GPU Memory", val: "640GB - 1.5TB HBM3e High-Bandwidth" },
+                    { label: "Interconnect", val: "900 GB/s NVLink + 8x 400G InfiniBand" },
+                    { label: "AI Performance", val: "สูงสุด 32 PetaFLOPS (FP8)" }
+                ],
+                cloudRole: "ขับเคลื่อนบริการ Cloud AI Training, LLM Inference APIs และงานประมวลผลทางวิทยาศาสตร์ (HPC)",
+                svg: `<svg viewBox="0 0 320 110" class="w-full h-full">
+                    <rect x="10" y="12" width="300" height="86" rx="6" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>
+                    <g fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.5">
+                        <rect x="24" y="22" width="58" height="28" rx="3"/><rect x="92" y="22" width="58" height="28" rx="3"/>
+                        <rect x="160" y="22" width="58" height="28" rx="3"/><rect x="228" y="22" width="68" height="28" rx="3"/>
+                        <rect x="24" y="60" width="58" height="28" rx="3"/><rect x="92" y="60" width="58" height="28" rx="3"/>
+                        <rect x="160" y="60" width="58" height="28" rx="3"/><rect x="228" y="60" width="68" height="28" rx="3"/>
+                    </g>
+                    <line x1="24" y1="55" x2="296" y2="55" stroke="#22d3ee" stroke-width="2" stroke-dasharray="4 4"/>
+                    <text x="53" y="40" text-anchor="middle" fill="#ddd6fe" font-family="JetBrains Mono" font-size="9">GPU-0</text>
+                    <text x="121" y="40" text-anchor="middle" fill="#ddd6fe" font-family="JetBrains Mono" font-size="9">GPU-1</text>
+                    <text x="189" y="40" text-anchor="middle" fill="#ddd6fe" font-family="JetBrains Mono" font-size="9">GPU-2</text>
+                    <text x="262" y="40" text-anchor="middle" fill="#22d3ee" font-family="JetBrains Mono" font-size="9">NVSWITCH</text>
+                </svg>`
+            },
+            {
+                id: "tor-switch",
+                category: "networking",
+                categoryName: "NETWORKING // OPTICAL FABRIC",
+                name: "800GbE Top-of-Rack & Spine Switch (1U)",
+                subtitle: "64-Port QSFP-DD / OSFP Ultra-Low Latency Switch",
+                shortDesc: "สวิตช์เครือข่ายความเร็วสูงระดับ Terabit สำหรับเชื่อมต่อตู้แร็คเข้าสู่แกนหลักของ Data Center รองรับการส่งข้อมูลความหน่วงต่ำระดับนาโนวินาที",
+                principle: "ใช้ชิป ASIC เฉพาะทาง (เช่น Broadcom Tomahawk 5) ในการสลับแพ็กเก็ตข้อมูลความเร็วสูงระดับ 51.2 Tbps แบบ Non-blocking พร้อมรองรับเทคโนโลยี RoCEv2 (RDMA over Converged Ethernet) เพื่อให้เซิร์ฟเวอร์คุยกันโดยตรงผ่านหน่วยความจำ",
+                specs: [
+                    { label: "Switching Capacity", val: "51.2 Tbps Full-Duplex" },
+                    { label: "Port Density", val: "64x 800GbE OSFP Ports" },
+                    { label: "Port-to-Port Latency", val: "< 450 Nanoseconds" },
+                    { label: "Protocol Support", val: "BGP EVPN, VXLAN, RoCEv2" }
+                ],
+                cloudRole: "หัวใจของ Software-Defined Networking (SDN), Virtual Private Cloud (VPC) และ Load Balancing",
+                svg: `<svg viewBox="0 0 320 110" class="w-full h-full">
+                    <rect x="10" y="25" width="300" height="60" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                    <g fill="#0284c7" stroke="#7dd3fc" stroke-width="1">
+                        <rect x="25" y="36" width="16" height="14" rx="2"/><rect x="46" y="36" width="16" height="14" rx="2"/>
+                        <rect x="67" y="36" width="16" height="14" rx="2"/><rect x="88" y="36" width="16" height="14" rx="2"/>
+                        <rect x="109" y="36" width="16" height="14" rx="2"/><rect x="130" y="36" width="16" height="14" rx="2"/>
+                        <rect x="25" y="58" width="16" height="14" rx="2"/><rect x="46" y="58" width="16" height="14" rx="2"/>
+                        <rect x="67" y="58" width="16" height="14" rx="2"/><rect x="88" y="58" width="16" height="14" rx="2"/>
+                        <rect x="109" y="58" width="16" height="14" rx="2"/><rect x="130" y="58" width="16" height="14" rx="2"/>
+                    </g>
+                    <rect x="165" y="36" width="130" height="36" rx="4" fill="#1e293b" stroke="#22d3ee"/>
+                    <text x="230" y="58" text-anchor="middle" fill="#22d3ee" font-family="JetBrains Mono" font-size="10">51.2 Tbps ASIC</text>
+                </svg>`
+            },
+            {
+                id: "nvme-array",
+                category: "storage",
+                categoryName: "STORAGE // ALL-FLASH NVMe-oF",
+                name: "Enterprise All-Flash NVMe Storage Array (2U)",
+                subtitle: "24-Bay Dual-Port PCIe 5.0 U.3 / E3.S NVMe Enclosure",
+                shortDesc: "ตู้จัดเก็บข้อมูลแฟลชความเร็วสูงระดับ Petabyte รองรับการอ่านเขียนหลายล้านครั้งต่อวินาที (IOPS) พร้อมระบบทำสำเนาข้อมูลอัตโนมัติ",
+                principle: "ขจัดคอขวดของฮาร์ดดิสก์แบบเดิมด้วยไดรฟ์ NVMe SSD แบบ Hot-swap 24 ลูกต่อตู้ ทำงานร่วมกับคอนโทรลเลอร์คู่ (Active-Active Dual Controllers) ที่รองรับการเข้าถึงข้อมูลผ่านเครือข่ายด้วยโปรโตคอล NVMe-oF",
+                specs: [
+                    { label: "Drive Bays", val: "24x E3.S / U.3 NVMe SSDs" },
+                    { label: "Raw Capacity", val: "สูงสุด 1.47 PB ต่อตู้ 2U" },
+                    { label: "Throughput", val: "สูงสุด 75 GB/s Sequential Read" },
+                    { label: "Redundancy", val: "Dual Active-Active Controllers" }
+                ],
+                cloudRole: "ให้บริการ Cloud Block Storage (EBS / Persistent Disks) และฐานข้อมูลที่ต้องการความเร็วสูงสุด",
+                svg: `<svg viewBox="0 0 320 110" class="w-full h-full">
+                    <rect x="10" y="18" width="300" height="74" rx="6" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+                    <g fill="#064e3b" stroke="#34d399" stroke-width="1.2">
+                        <rect x="22" y="27" width="18" height="56" rx="2"/><rect x="44" y="27" width="18" height="56" rx="2"/>
+                        <rect x="66" y="27" width="18" height="56" rx="2"/><rect x="88" y="27" width="18" height="56" rx="2"/>
+                        <rect x="110" y="27" width="18" height="56" rx="2"/><rect x="132" y="27" width="18" height="56" rx="2"/>
+                        <rect x="154" y="27" width="18" height="56" rx="2"/><rect x="176" y="27" width="18" height="56" rx="2"/>
+                        <rect x="198" y="27" width="18" height="56" rx="2"/><rect x="220" y="27" width="18" height="56" rx="2"/>
+                        <rect x="242" y="27" width="18" height="56" rx="2"/><rect x="264" y="27" width="32" height="56" rx="2"/>
+                    </g>
+                    <circle cx="31" cy="34" r="2" fill="#34d399"/><circle cx="53" cy="34" r="2" fill="#34d399"/>
+                    <circle cx="75" cy="34" r="2" fill="#34d399"/><circle cx="97" cy="34" r="2" fill="#34d399"/>
+                    <text x="280" y="58" text-anchor="middle" fill="#a7f3d0" font-family="JetBrains Mono" font-size="8" transform="rotate(-90 280 58)">CTRL</text>
+                </svg>`
+            },
+            {
+                id: "liquid-cdu",
+                category: "cooling",
+                categoryName: "COOLING // DIRECT-TO-CHIP",
+                name: "In-Rack Coolant Distribution Unit (4U CDU)",
+                subtitle: "Closed-Loop Direct-to-Chip Liquid Cooling System",
+                shortDesc: "ระบบควบคุมและจ่ายน้ำยาหล่อเย็นส่งตรงถึงแผ่นระบายความร้อนบนชิป CPU และ GPU รองรับความร้อนสูงถึง 80kW ต่อตู้แร็ค",
+                principle: "ใช้ปั๊มคู่แบบสำรองอัตโนมัติ (Redundant Pumps) หมุนเวียนสารหล่อเย็นผ่านท่อ Manifold ไปยัง Cold Plate ที่ประกบติดกับชิปประมวลผลโดยตรง สามารถดึงความร้อนออกได้มีประสิทธิภาพมากกว่าพัดลมอากาศถึง 3,000 เท่า",
+                specs: [
+                    { label: "Cooling Capacity", val: "สูงสุด 80 kW - 100 kW ต่อตู้" },
+                    { label: "Pump Architecture", val: "Dual Hot-Swappable N+1 Pumps" },
+                    { label: "Leak Detection", val: "Optical & Pressure Sensor Auto-Cutoff" },
+                    { label: "Energy Savings", val: "ลดพลังงานระบบทำความเย็นลง 40%" }
+                ],
+                cloudRole: "ทำให้ Data Center สามารถติดตั้งเซิร์ฟเวอร์ AI ความหนาแน่นสูงได้โดยไม่เกิดปัญหาความร้อนสะสม (Thermal Throttling)",
+                svg: `<svg viewBox="0 0 320 110" class="w-full h-full">
+                    <rect x="10" y="18" width="300" height="74" rx="6" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+                    <circle cx="65" cy="55" r="24" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+                    <circle cx="65" cy="55" r="10" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+                    <path d="M 95 42 L 220 42" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M 95 68 L 220 68" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="230" y="30" width="65" height="50" rx="4" fill="#1e293b" stroke="#fbbf24"/>
+                    <text x="262" y="52" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono" font-size="9">FLOW</text>
+                    <text x="262" y="65" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-size="9">24.2°C</text>
+                </svg>`
+            },
+            {
+                id: "hsm-appliance",
+                category: "security",
+                categoryName: "SECURITY // CRYPTOGRAPHIC HSM",
+                name: "Network Hardware Security Module (1U HSM)",
+                subtitle: "FIPS 140-3 Level 3 Tamper-Responsive Key Vault",
+                shortDesc: "ตู้เซฟดิจิทัลระดับฮาร์ดแวร์สำหรับสร้าง จัดเก็บ และประมวลผลกุญแจเข้ารหัส ป้องกันการเจาะระบบและการเข้าถึงทางกายภาพ",
+                principle: "ภายในบรรจุชิปประมวลผลเข้ารหัสที่หุ้มด้วยเกราะตรวจจับการงัดแงะ (Tamper-Responsive Mesh) หากมีความพยายามเปิดฝาหรือเจาะตัวเครื่อง ชิปจะลบกุญแจเข้ารหัสทั้งหมดทิ้งทันทีภายในเสี้ยววินาที",
+                specs: [
+                    { label: "Certification", val: "FIPS 140-3 Level 3 & Common Criteria EAL4+" },
+                    { label: "Crypto Performance", val: "10,000+ ECC / RSA Signing Ops/sec" },
+                    { label: "Key Storage", val: "Hardware-Isolated Master Keys" },
+                    { label: "Tamper Protection", val: "Active Zeroization Circuitry" }
+                ],
+                cloudRole: "ขับเคลื่อนบริการ Cloud KMS (Key Management Service), SSL/TLS Offloading และระบบความปลอดภัยธนาคาร/องค์กร",
+                svg: `<svg viewBox="0 0 320 110" class="w-full h-full">
+                    <rect x="10" y="25" width="300" height="60" rx="6" fill="#0f172a" stroke="#fb7185" stroke-width="2"/>
+                    <rect x="28" y="36" width="90" height="38" rx="4" fill="#4c0519" stroke="#fb7185"/>
+                    <text x="73" y="59" text-anchor="middle" fill="#fecdd3" font-family="JetBrains Mono" font-size="10">FIPS 140-3</text>
+                    <path d="M 145 55 L 195 55" stroke="#fb7185" stroke-width="2" stroke-dasharray="3 3"/>
+                    <rect x="210" y="36" width="82" height="38" rx="4" fill="#1e293b" stroke="#94a3b8"/>
+                    <text x="251" y="59" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="9">KEY VAULT</text>
+                </svg>`
+            }
+        ];
+
+        function renderCatalog(filter = 'all') {
+            const grid = document.getElementById('hardware-grid');
+            grid.innerHTML = '';
+
+            const items = filter === 'all' 
+                ? hardwareCatalog 
+                : hardwareCatalog.filter(item => item.category === filter);
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'glass-panel glass-card-hover rounded-2xl p-5 flex flex-col justify-between cursor-pointer';
+                card.onclick = () => openModal(item.id);
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] font-mono px-2.5 py-0.5 rounded bg-slate-900 text-cyan-300 border border-slate-700">${item.categoryName}</span>
+                            <span class="text-xs font-mono text-slate-400">SPEC →</span>
+                        </div>
+                        <div class="w-full h-28 bg-slate-950/90 rounded-xl border border-slate-800/90 p-2 mb-4 flex items-center justify-center">
+                            ${item.svg}
+                        </div>
+                        <h3 class="text-lg font-bold text-white leading-snug mb-1">${item.name}</h3>
+                        <p class="text-xs font-mono text-cyan-400/90 mb-3">${item.subtitle}</p>
+                        <p class="text-sm text-slate-300 leading-relaxed">${item.shortDesc}</p>
+                    </div>
+                    <div class="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                        <span class="text-slate-400 font-mono">${item.specs[0].val}</span>
+                        <span class="text-cyan-400 font-semibold">ดูพิมพ์เขียว</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterCatalog(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = 'filter-btn active px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition';
+                } else {
+                    btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-cyan-500/50 transition';
+                }
+            });
+            renderCatalog(category);
+        }
+
+        // Modal Handlers
+        function openModal(id) {
+            const item = hardwareCatalog.find(x => x.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-category-badge').textContent = item.categoryName;
+            document.getElementById('modal-title').textContent = item.name;
+            document.getElementById('modal-subtitle').textContent = item.subtitle;
+            document.getElementById('modal-svg-container').innerHTML = item.svg;
+            document.getElementById('modal-principle').textContent = item.principle;
+            document.getElementById('modal-cloud-role').textContent = item.cloudRole;
+
+            const specsEl = document.getElementById('modal-specs');
+            specsEl.innerHTML = item.specs.map(s => `
+                <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-3">
+                    <div class="text-[11px] font-mono text-slate-400">${s.label}</div>
+                    <div class="text-xs font-bold text-white mt-0.5">${s.val}</div>
+                </div>
+            `).join('');
+
+            const modal = document.getElementById('hw-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('hw-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Close modal on backdrop click
+        document.getElementById('hw-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'hw-modal') closeModal();
+        });
+
+        // ==========================================
+        // 3. INTERACTIVE 42U RACK BUILDER SIMULATOR
+        // ==========================================
+        const rackModules = [
+            {
+                id: 'tor',
+                name: '800GbE ToR Switch',
+                uSize: 2,
+                color: 'border-violet-500 bg-violet-950/60 text-violet-200',
+                vcpu: 0, gpu: 0, pflops: 0, ram: 0, storage: 0, network: 1600, power: 0.8,
+                desc: '2U | +1.6 Tbps Bandwidth | 0.8 kW'
+            },
+            {
+                id: 'compute',
+                name: 'Dual-EPYC Compute Node',
+                uSize: 4,
+                color: 'border-cyan-500 bg-cyan-950/60 text-cyan-200',
+                vcpu: 256, gpu: 0, pflops: 0, ram: 2, storage: 16, network: 200, power: 1.4,
+                desc: '4U | 256 vCPU, 2TB RAM | 1.4 kW'
+            },
+            {
+                id: 'gpu',
+                name: '8x H100 AI GPU Cluster',
+                uSize: 8,
+                color: 'border-fuchsia-500 bg-fuchsia-950/60 text-fuchsia-200',
+                vcpu: 224, gpu: 8, pflops: 32, ram: 2, storage: 30, network: 3200, power: 10.2,
+                desc: '8U | 8 GPUs (32 PFLOPS) | 10.2 kW'
+            },
+            {
+                id: 'nvme',
+                name: 'All-Flash NVMe Array',
+                uSize: 4,
+                color: 'border-emerald-500 bg-emerald-950/60 text-emerald-200',
+                vcpu: 32, gpu: 0, pflops: 0, ram: 0.5, storage: 1000, network: 400, power: 1.2,
+                desc: '4U | 1,000 TB (1 PB) NVMe | 1.2 kW'
+            },
+            {
+                id: 'cdu',
+                name: 'Liquid Cooling CDU + UPS',
+                uSize: 4,
+                color: 'border-amber-500 bg-amber-950/60 text-amber-200',
+                vcpu: 0, gpu: 0, pflops: 0, ram: 0, storage: 0, network: 0, power: 0.5,
+                isCooling: true,
+                desc: '4U | รองรับโหลดความร้อน +25 kW'
+            }
+        ];
+
+        let installedRack = [];
+
+        function renderRackPalette() {
+            const palette = document.getElementById('rack-module-palette');
+            palette.innerHTML = rackModules.map(mod => `
+                <button onclick="addModuleToRack('${mod.id}')" class="w-full text-left p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-500/50 transition flex items-center justify-between group">
+                    <div>
+                        <div class="text-xs font-bold text-white group-hover:text-cyan-300 transition">+ ${mod.name}</div>
+                        <div class="text-[11px] font-mono text-slate-400 mt-0.5">${mod.desc}</div>
+                    </div>
+                    <span class="px-2 py-1 rounded bg-slate-950 font-mono text-[11px] text-cyan-400 border border-slate-800">${mod.uSize}U</span>
+                </button>
+            `).join('');
+        }
+
+        function addModuleToRack(modId) {
+            const mod = rackModules.find(m => m.id === modId);
+            if (!mod) return;
+
+            const currentU = installedRack.reduce((sum, item) => sum + item.uSize, 0);
+            if (currentU + mod.uSize > 42) {
+                showToast('พื้นที่ในตู้แร็ค 42U เต็มแล้ว! กรุณาลบอุปกรณ์บางชิ้นออกก่อน');
+                return;
+            }
+
+            installedRack.push({ ...mod, instanceId: Date.now() + Math.random() });
+            updateRackUI();
+        }
+
+        function removeModuleFromRack(instanceId) {
+            installedRack = installedRack.filter(item => item.instanceId !== instanceId);
+            updateRackUI();
+        }
+
+        function clearRack() {
+            installedRack = [];
+            updateRackUI();
+            showToast('ล้างอุปกรณ์ในตู้แร็ค 42U เรียบร้อยแล้ว');
+        }
+
+        function applyRackPreset(type) {
+            installedRack = [];
+            if (type === 'web') {
+                ['tor', 'compute', 'compute', 'compute', 'nvme', 'nvme'].forEach(id => {
+                    const m = rackModules.find(x => x.id === id);
+                    installedRack.push({ ...m, instanceId: Math.random() });
+                });
+                showToast('โหลดสเปก General Purpose Cloud Rack สำเร็จ');
+            } else if (type === 'ai') {
+                ['tor', 'gpu', 'gpu', 'gpu', 'nvme', 'cdu'].forEach(id => {
+                    const m = rackModules.find(x => x.id === id);
+                    installedRack.push({ ...m, instanceId: Math.random() });
+                });
+                showToast('โหลดสเปก AI Supercomputing Cluster Rack สำเร็จ');
+            }
+            updateRackUI();
+        }
+
+        function updateRackUI() {
+            const chassis = document.getElementById('rack-chassis');
+            const totalU = installedRack.reduce((s, m) => s + m.uSize, 0);
+            document.getElementById('rack-u-counter').textContent = `${totalU} / 42U USED`;
+
+            if (installedRack.length === 0) {
+                chassis.innerHTML = `
+                    <div class="m-auto text-center p-6">
+                        <div class="text-slate-600 font-mono text-xs mb-1">[ EMPTY 42U CHASSIS ]</div>
+                        <div class="text-slate-500 text-xs">คลิกเลือกโมดูลทางด้านซ้ายเพื่อติดตั้งลงในตู้แร็ค</div>
+                    </div>
+                `;
+            } else {
+                chassis.innerHTML = installedRack.map(item => {
+                    const heightPx = Math.max(30, item.uSize * 9);
+                    return `
+                        <div style="height: ${heightPx}px" class="w-full rounded border ${item.color} px-3 flex items-center justify-between transition-all shadow-inner">
+                            <div class="flex items-center gap-2 overflow-hidden">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 led-fast shrink-0"></span>
+                                <span class="font-mono text-[11px] font-bold truncate">${item.name}</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="font-mono text-[10px] opacity-80">${item.uSize}U</span>
+                                <button onclick="removeModuleFromRack(${item.instanceId})" title="ถอดอุปกรณ์" class="w-5 h-5 rounded bg-slate-950/70 hover:bg-rose-500 text-white text-[10px] flex items-center justify-center transition">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Calculate Aggregate Telemetry
+            const totals = installedRack.reduce((acc, m) => {
+                acc.vcpu += m.vcpu;
+                acc.gpu += m.gpu;
+                acc.pflops += m.pflops;
+                acc.ram += m.ram;
+                acc.storage += m.storage;
+                acc.network += m.network;
+                acc.power += m.power;
+                if (m.isCooling) acc.hasLiquidCooling = true;
+                return acc;
+            }, { vcpu: 0, gpu: 0, pflops: 0, ram: 0, storage: 0, network: 0, power: 0, hasLiquidCooling: false });
+
+            document.getElementById('stat-vcpu').textContent = `${totals.vcpu.toLocaleString()} vCPUs`;
+            document.getElementById('stat-gpu').textContent = `${totals.gpu} GPUs (${totals.pflops} PFLOPS)`;
+            document.getElementById('stat-ram').textContent = `${totals.ram.toFixed(1)} TB RAM`;
+            document.getElementById('stat-storage').textContent = totals.storage >= 1000 
+                ? `${(totals.storage / 1000).toFixed(2)} PB (${totals.storage.toLocaleString()} TB)` 
+                : `${totals.storage.toLocaleString()} TB`;
+            document.getElementById('stat-network').textContent = totals.network >= 1000 
+                ? `${(totals.network / 1000).toFixed(2)} Tbps` 
+                : `${totals.network} Gbps`;
+
+            const maxPower = totals.hasLiquidCooling ? 65.0 : 25.0;
+            const powerPct = Math.min(100, (totals.power / maxPower) * 100);
+            document.getElementById('stat-power').textContent = `${totals.power.toFixed(1)} kW / ${maxPower.toFixed(1)} kW`;
+            document.getElementById('power-bar').style.width = `${powerPct}%`;
+
+            // Cooling & Tier Classification
+            const tierBadge = document.getElementById('rack-tier-badge');
+            const coolingAdvice = document.getElementById('cooling-advice');
+
+            if (installedRack.length === 0) {
+                tierBadge.textContent = 'EMPTY RACK';
+                tierBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-slate-800 text-slate-300';
+            } else if (totals.gpu >= 16) {
+                tierBadge.textContent = 'AI HYPERSCALE CLUSTER';
+                tierBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-violet-500/20 text-violet-300 border border-violet-500/40';
+            } else if (totals.vcpu >= 512 || totals.storage >= 1000) {
+                tierBadge.textContent = 'ENTERPRISE CLOUD NODE';
+                tierBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+            } else {
+                tierBadge.textContent = 'EDGE / WEB HOSTING RACK';
+                tierBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            }
+
+            if (totals.power > 20 && !totals.hasLiquidCooling) {
+                coolingAdvice.innerHTML = `<span class="text-amber-400 font-semibold">⚠ คำแนะนำ:</span> พลังงานเกิน 20 kW ควรติดตั้ง <strong>Liquid Cooling CDU</strong> เพื่อป้องกันความร้อนสะสม`;
+            } else if (totals.hasLiquidCooling) {
+                coolingAdvice.innerHTML = `<span class="text-emerald-400 font-semibold">✓ ระบบหล่อเย็นของเหลวทำงาน:</span> รองรับโหลดความหนาแน่นสูงได้เต็มประสิทธิภาพ`;
+            } else {
+                coolingAdvice.textContent = `สถานะ: การระบายความร้อนด้วยอากาศ (Air Cooling) อยู่ในเกณฑ์ปกติ`;
+            }
+        }
+
+        // Toast Notification Helper
+        let toastTimeout;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            selectZone('networking');
+            renderCatalog('all');
+            renderRackPalette();
+            applyRackPreset('ai'); // Start with an impressive AI Cluster preset
+        });
+    </script>
+</body>
+</html>
